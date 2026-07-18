@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC3D REV5 TESTE</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+  background:#f4f6f9;
+}
+
+.banner{
+  width:100%;
+  height:110px;
+  background:#0f172a;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:32px;
+  font-weight:700;
+}
+
+.container{
+  display:flex;
+  height:calc(100vh - 110px);
+}
+
+.sidebar{
+  width:240px;
+  background:#1e293b;
+  color:white;
+  padding:20px;
+}
+
+.sidebar button{
+  width:100%;
+  margin-bottom:10px;
+  border:none;
+  padding:14px;
+  border-radius:8px;
+  cursor:pointer;
+  background:#334155;
+  color:white;
+  font-size:15px;
+}
+
+.sidebar button:hover{
+  background:#475569;
+}
+
+.content{
+  flex:1;
+  padding:30px;
+}
+
+.page{
+  display:none;
+}
+
+.page.active{
+  display:block;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="banner">
+RC3D REV5 TESTE
+</div>
+
+<div class="container">
+
+<div class="sidebar">
+
+<button onclick="openPage('dashboard')">Dashboard</button>
+
+<button onclick="openPage('orcamento')">
+Novo Orçamento
+</button>
+
+<button onclick="openPage('historico')">
+Histórico
+</button>
+
+<button onclick="openPage('filamentos')">
+Filamentos
+</button>
+
+<button onclick="openPage('impressora')">
+Impressora
+</button>
+
+<button onclick="openPage('definicoes')">
+Definições
+</button>
+
+</div>
+
+<div class="content">
+
+<div id="dashboard" class="page active">
+<div class="card">
+<h2>Dashboard</h2>
+<p>Bem-vindo ao RC3D REV5.</p>
+</div>
+</div>
+
+<div id="orcamento" class="page">
+
+<div class="card">
+
+<h2>Novo Orçamento</h2>
+
+<br>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+<div>
+
+<label>Nº Orçamento</label><br> <input type="text" id="qNumber"
+value="RC3D-2026-001"
+style="width:100%;padding:10px;margin-top:5px;" readonly>
+<br><br>
+
+<label>Data</label><br> <input type="date" id="qDate"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+
+<label>Cliente</label><br> <input type="text" id="qCustomer"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+
+<label>Contacto</label><br> <input type="text" id="qContact"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+
+<label>Estado</label><br> <select id="qStatus"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<option>Pendente</option>
+<option>Aceite</option>
+<option>Recusado</option>
+<option>Concluído</option>
+</select>
+
+</div>
+
+<div>
+
+<label>Nome da Peça</label><br> <input type="text" id="qPart"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+
+<label>Quantidade</label><br> <input type="number" id="qQty"
+value="1"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+<br><br>
+
+<input type="number" id="qPieceWeight"
+value="0"
+oninput="calculateMaterialCost()"
+style="width:100%;padding:10px;margin-top:5px;">
+
+
+<br><br>
+
+<label>Filamento</label><br>
+
+<select
+id="qFilament"
+onchange="calculateMaterialCost()"
+style="width:100%;padding:10px;margin-top:5px;">
+
+
+<option>Selecione um filamento</option>
+
+</select>
+
+<br><br>
+
+<label>Custo Material (€)</label><br>
+
+<input
+type="text"
+id="qMaterialCost"
+value="0.00"
+readonly
+style="width:100%;padding:10px;margin-top:5px;background:#f3f4f6;">
+
+<br><br>
+
+<label>Peso Utilizado (g)</label><br>
+
+<br><br>
+
+<label>Custo por Grama (€)</label><br>
+
+<input
+type="text"
+id="qCostPerGram"
+value="0.00000"
+readonly
+style="width:100%;padding:10px;margin-top:5px;background:#f3f4f6;">
+
+
+<input
+type="text"
+id="qUsedWeight"
+value="0"
+readonly
+style="width:100%;padding:10px;margin-top:5px;background:#f3f4f6;">
+
+<br><br>
+
+
+<label>Tempo de Impressão</label><br>
+
+<div style="display:flex;gap:10px;">
+
+<input
+type="number"
+id="qHours"
+placeholder="Horas"
+value="0"
+style="flex:1;padding:10px;">
+
+<input
+type="number"
+id="qMinutes"
+placeholder="Minutos"
+value="0"
+style="flex:1;padding:10px;">
+
+</div>
+
+<label>Tipo de Impressão</label><br> <select id="qType"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<option>Monocor</option>
+<option>Multicor AMS</option>
+</select>
+
+</div>
+
+</div>
+
+<br>
+
+<label>Descrição do Projeto</label><br>
+
+<textarea
+id="qDescription"
+rows="6"
+style="width:100%;padding:10px;margin-top:5px;"></textarea>
+
+<br><br>
+
+<button
+id="saveQuoteButton"
+onclick="saveQuote()"
+style="
+padding:12px 20px;
+border:none;
+border-radius:8px;
+background:#2563eb;
+color:white;
+cursor:pointer;">
+Guardar Orçamento
+</button>
+
+<button
+onclick="generateClientPdf()"
+style="
+padding:12px 20px;
+margin-left:10px;
+border:none;
+border-radius:8px;
+background:#16a34a;
+color:white;
+cursor:pointer;">
+📄 Gerar PDF
+</button>
+
+</div>
+
+</div>
+
+
+<div id="historico" class="page">
+<div class="card">
+<h2>Histórico</h2>
+<div id="quoteList">
+
+<p>Ainda não existem orçamentos guardados.</p>
+
+</div>
+
+</div>
+</div>
+
+<div id="filamentos" class="page">
+
+<div class="card">
+
+<h2>Filamentos</h2>
+
+<br>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+<div>
+
+<label>Marca</label><br> <input type="text" id="fBrand"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+
+<label>Material</label><br> <input type="text" id="fMaterial"
+placeholder="PLA, PETG, ABS..."
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+
+<label>Cor</label><br> <input type="text" id="fColor"
+style="width:100%;padding:10px;margin-top:5px;">
+
+</div>
+
+<div>
+
+<label>Peso Total da Bobina (g)</label><br> <input type="number" id="fTotalWeight"
+value="1000"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+
+<label>Peso Restante (g)</label><br> <input type="number" id="fRemainingWeight"
+value="1000"
+style="width:100%;padding:10px;margin-top:5px;">
+
+<br><br>
+
+<label>Preço Pago (€)</label><br> <input type="number" id="fPrice"
+step="0.01"
+value="0"
+style="width:100%;padding:10px;margin-top:5px;">
+
+</div>
+
+</div>
+
+<br>
+
+<button
+id="filamentButton"
+onclick="addFilament()"
+style="
+padding:12px 20px;
+border:none;
+border-radius:8px;
+background:#16a34a;
+color:white;
+cursor:pointer;">
+Adicionar Filamento </button>
+
+
+
+<hr style="margin:20px 0;">
+
+<h3>Lista de Filamentos</h3>
+
+<div id="filamentList">
+
+<p>Ainda não existem filamentos registados.</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div id="impressora" class="page">
+<div class="card">
+<h2>Impressora</h2>
+<p>Dados da impressora.</p>
+</div>
+</div>
+
+<div id="definicoes" class="page">
+
+<div class="card"><h2>Definições</h2><br>
+<h3>🏢 Empresa</h3><br>
+<label>Nome da Empresa</label><br><input id="cfgCompany" type="text" style="width:100%;padding:10px;"><br><br>
+<label>WhatsApp</label><br><input id="cfgWhatsapp" type="text" style="width:100%;padding:10px;"><br><br>
+<label>Email</label><br><input id="cfgEmail" type="text" style="width:100%;padding:10px;"><br><br>
+<label>Instagram</label><br><input id="cfgInstagram" type="text" style="width:100%;padding:10px;"><br><br>
+<h3>💰 Custos</h3><br>
+<label>Preço kWh</label><br><input id="cfgKwh" type="number" step="0.001" value="0.16"><br><br>
+<label>Custo/Hora</label><br><input id="cfgHourCost" type="number" step="0.01" value="2"><br><br>
+<label>Margem (%)</label><br><input id="cfgMargin" type="number" value="30"><br><br>
+<h3>🧾 Faturação</h3><br>
+<label><input id="cfgVatEnabled" type="checkbox"> Aplicar IVA</label><br><br>
+<label>Taxa IVA</label><br><input id="cfgVatRate" type="number" value="23"><br><br>
+<button onclick="saveSettings()" style="padding:12px 20px;">Guardar Definições</button></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+let editingFilamentIndex = -1;
+
+function addFilament(){
+
+const filament = {
+
+brand: document.getElementById('fBrand').value,
+
+material: document.getElementById('fMaterial').value,
+
+color: document.getElementById('fColor').value,
+
+totalWeight: Number(document.getElementById('fTotalWeight').value),
+
+remainingWeight: Number(document.getElementById('fRemainingWeight').value),
+
+price: Number(document.getElementById('fPrice').value),
+
+costPerGram:
+Number(document.getElementById('fPrice').value) /
+Number(document.getElementById('fTotalWeight').value)
+
+
+};
+
+if(editingFilamentIndex >= 0){
+
+filaments[editingFilamentIndex] = filament;
+
+editingFilamentIndex = -1;
+
+document.getElementById('filamentButton').textContent =
+'Adicionar Filamento';
+
+}else{
+
+filaments.push(filament);
+
+}
+
+
+localStorage.setItem(
+'rc3d_filaments',
+JSON.stringify(filaments)
+);
+
+renderFilaments();
+
+
+}
+function renderFilaments(){
+
+const list = document.getElementById('filamentList');
+
+if(filaments.length === 0){
+
+list.innerHTML =
+'<p>Ainda não existem filamentos registados.</p>';
+
+return;
+
+}
+
+list.innerHTML = filaments.map((f,index) =>
+
+'<div style="padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px;">' +
+
+'<strong>' + f.brand + ' ' + f.material + ' ' + f.color + '</strong><br>' +
+
+'Restante: ' + f.remainingWeight + ' g<br>' +
+
+'Preço: €' + f.price.toFixed(2) + '<br>' +
+
+'Custo/g: €' + (f.costPerGram || 0).toFixed(5) + '<br><br>' +
+
+
+
+'<button onclick="editFilament(' + index + ')">✏️ Editar</button> ' +
+
+'<button onclick="deleteFilament(' + index + ')">🗑️ Apagar</button>' +
+
+
+'</div>'
+
+).join('');
+
+
+}
+
+let filaments = [];
+
+let quotes = [];
+
+let editingQuoteIndex = -1;
+
+
+document.addEventListener('DOMContentLoaded', function(){
+
+const savedFilaments =
+localStorage.getItem('rc3d_filaments');
+
+if(savedFilaments){
+
+filaments = JSON.parse(savedFilaments);
+
+renderFilaments();
+
+loadSettings();
+
+}
+const savedQuotes =
+localStorage.getItem('rc3d_quotes');
+
+if(savedQuotes){
+
+quotes = JSON.parse(savedQuotes);
+
+renderQuotes();
+
+}
+
+});
+function editFilament(index){
+
+const f = filaments[index];
+
+document.getElementById('fBrand').value = f.brand;
+
+document.getElementById('fMaterial').value = f.material;
+
+document.getElementById('fColor').value = f.color;
+
+document.getElementById('fTotalWeight').value = f.totalWeight;
+
+document.getElementById('fRemainingWeight').value = f.remainingWeight;
+
+document.getElementById('fPrice').value = f.price;
+
+editingFilamentIndex = index;
+
+document.getElementById('filamentButton').textContent =
+'Atualizar Filamento';
+
+}
+
+function deleteFilament(index){
+
+if(!confirm('Tem a certeza que deseja apagar este filamento?')){
+return;
+}
+
+filaments.splice(index,1);
+
+localStorage.setItem(
+'rc3d_filaments',
+JSON.stringify(filaments)
+);
+
+renderFilaments();
+
+}
+
+
+function loadFilamentOptions(){
+
+const select =
+document.getElementById('qFilament');
+
+if(!select){
+return;
+}
+
+select.innerHTML =
+'<option>Selecione um filamento</option>';
+
+filaments.forEach(function(f){
+
+const option =
+document.createElement('option');
+
+option.value =
+f.brand + ' ' + f.material + ' ' + f.color;
+
+option.textContent =
+f.brand + ' ' + f.material + ' ' + f.color;
+
+select.appendChild(option);
+
+});
+
+}
+
+function calculateMaterialCost(){
+
+const filamentName =
+document.getElementById('qFilament').value;
+
+const pieceWeight =
+Number(document.getElementById('qPieceWeight').value);
+
+const filament =
+filaments.find(f =>
+(f.brand + ' ' + f.material + ' ' + f.color)
+=== filamentName
+);
+
+if(!filament){
+document.getElementById('qMaterialCost').value = '0.00';
+return;
+}
+
+document.getElementById('qUsedWeight').value =
+pieceWeight;
+
+document.getElementById('qCostPerGram').value =
+filament.costPerGram.toFixed(5);
+
+const cost =
+pieceWeight * filament.costPerGram;
+
+document.getElementById('qMaterialCost').value =
+cost.toFixed(2);
+
+
+}
+
+function renderQuotes(){
+
+const list =
+document.getElementById('quoteList');
+
+if(quotes.length === 0){
+
+list.innerHTML =
+'<p>Ainda não existem orçamentos guardados.</p>';
+
+return;
+
+}
+
+list.innerHTML = quotes.map((q,index) =>
+
+'<div style="padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px;">' +
+
+'<strong>' + q.number + '</strong><br>' +
+
+'👀 Cliente: ' + q.customer + '<br>' +
+
+'Peça: ' + q.part + '<br>' +
+
+'Filamento: ' + q.filament + '<br>' +
+
+'Custo Material: €' + q.materialCost + '<br><br>' +
+
+'<button onclick="openQuote(' + index + ')">👁 Abrir</button> ' +
+
+'<button onclick="deleteQuote(' + index + ')">🗑️ Apagar</button>' +
+
+'</div>'
+
+
+).join('');
+
+}
+
+function saveQuote(){
+
+const quote = {
+
+number:
+document.getElementById('qNumber').value,
+
+customer:
+document.getElementById('qCustomer').value,
+
+part:
+document.getElementById('qPart').value,
+
+filament:
+document.getElementById('qFilament').value,
+
+weight:
+document.getElementById('qUsedWeight').value,
+
+materialCost:
+document.getElementById('qMaterialCost').value
+
+};
+
+if(editingQuoteIndex >= 0){
+
+quotes[editingQuoteIndex] = quote;
+
+editingQuoteIndex = -1;
+
+document.getElementById('saveQuoteButton').textContent =
+'Guardar Orçamento';
+
+}else{
+
+quotes.push(quote);
+
+}
+
+localStorage.setItem(
+'rc3d_quotes',
+JSON.stringify(quotes)
+);
+
+renderQuotes();
+
+alert('Orçamento Guardado');
+
+}
+
+function openQuote(index){
+
+const q = quotes[index];
+
+editingQuoteIndex = index;
+
+document.getElementById('saveQuoteButton').textContent =
+'Atualizar Orçamento';
+
+document.getElementById('qCustomer').value =
+q.customer || '';
+
+document.getElementById('qPart').value =
+q.part || '';
+
+document.getElementById('qFilament').value =
+q.filament || '';
+
+document.getElementById('qUsedWeight').value =
+q.weight || 0;
+
+document.getElementById('qMaterialCost').value =
+q.materialCost || 0;
+
+openPage('orcamento');
+
+}
+
+function deleteQuote(index){
+
+if(!confirm('Tem a certeza que deseja apagar este orçamento?')){
+return;
+}
+
+quotes.splice(index,1);
+
+localStorage.setItem(
+'rc3d_quotes',
+JSON.stringify(quotes)
+);
+
+renderQuotes();
+
+}
+function generateClientPdf(){
+
+const w = window.open('', '_blank');
+
+w.document.write(`
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Orçamento RC3D</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+padding:40px;
+color:#333;
+}
+
+h1{
+color:#2563eb;
+margin-bottom:5px;
+}
+
+hr{
+margin:20px 0;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+td{
+padding:8px 0;
+}
+
+.total{
+font-size:22px;
+font-weight:bold;
+margin-top:30px;
+}
+
+.footer{
+margin-top:60px;
+font-size:13px;
+color:#777;
+text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:3px solid #2563eb;
+padding-bottom:15px;
+margin-bottom:30px;">
+
+<div>
+
+<h1 style="
+margin:0;
+color:#2563eb;
+font-size:34px;">
+RC3D PRINTING
+</h1>
+
+<div style="
+color:#666;
+margin-top:6px;">
+Orçamentos de Impressão 3D
+</div>
+
+</div>
+
+<div style="
+text-align:right;">
+
+<div style="font-size:20px;font-weight:bold;">
+📱 964 598 511
+</div>
+
+<div style="color:#666;">
+RCMECA 3D
+</div>
+
+</div>
+
+</div>
+
+<table>
+
+<tr>
+<td><strong>Orçamento</strong></td>
+<td>${document.getElementById('qNumber').value}</td>
+</tr>
+
+<tr>
+<td><strong>Data</strong></td>
+<td>${document.getElementById('qDate').value}</td>
+</tr> 
+
+<tr>
+<td><strong>Cliente</strong></td>
+<td>${document.getElementById('qCustomer').value}</td>
+</tr>
+
+<tr>
+<td><strong>Peça</strong></td>
+<td>${document.getElementById('qPart').value}</td>
+</tr>
+
+<tr>
+<td><strong>Filamento</strong></td>
+<td>${document.getElementById('qFilament').value}</td>
+</tr>
+
+<tr>
+<td><strong>Peso</strong></td>
+<td>${document.getElementById('qUsedWeight').value} g</td>
+</tr>
+
+<tr>
+<td><strong>Custo Material</strong></td>
+<td>€ ${document.getElementById('qMaterialCost').value}</td>
+</tr>
+
+</table>
+
+<hr>
+
+<div style="
+margin-top:30px;
+display:flex;
+justify-content:flex-end;">
+
+<div style="
+background:#2563eb;
+color:white;
+padding:18px 30px;
+border-radius:10px;
+font-size:28px;
+font-weight:bold;
+box-shadow:0 4px 10px rgba(0,0,0,.15);">
+
+TOTAL<br>
+
+€ ${document.getElementById('qMaterialCost').value}
+
+</div>
+
+</div>
+
+<div class="footer">
+
+Obrigado pela preferência.
+
+<br><br>
+
+RC3D PRINTING
+
+</div>
+</body>
+</html>
+`);
+
+w.document.close();
+
+w.print();
+
+}
+
+let settings={vatEnabled:false,vatRate:23,company:"",whatsapp:"",email:"",instagram:"",kwh:0.16,hourCost:2,margin:30};
+
+function loadSettings(){
+
+    const saved = localStorage.getItem('rc3d_settings');
+
+    if(saved){
+        settings = JSON.parse(saved);
+    }
+
+    document.getElementById('cfgVatEnabled').checked = settings.vatEnabled;
+    document.getElementById('cfgVatRate').value=settings.vatRate;
+document.getElementById('cfgCompany').value=settings.company||"";
+document.getElementById('cfgWhatsapp').value=settings.whatsapp||"";
+document.getElementById('cfgEmail').value=settings.email||"";
+document.getElementById('cfgInstagram').value=settings.instagram||"";
+document.getElementById('cfgKwh').value=settings.kwh;
+document.getElementById('cfgHourCost').value=settings.hourCost;
+document.getElementById('cfgMargin').value=settings.margin;
+
+}
+
+function saveSettings(){
+
+    settings={
+vatEnabled:document.getElementById('cfgVatEnabled').checked,
+vatRate:Number(document.getElementById('cfgVatRate').value),
+company:document.getElementById('cfgCompany').value,
+whatsapp:document.getElementById('cfgWhatsapp').value,
+email:document.getElementById('cfgEmail').value,
+instagram:document.getElementById('cfgInstagram').value,
+kwh:Number(document.getElementById('cfgKwh').value),
+hourCost:Number(document.getElementById('cfgHourCost').value),
+margin:Number(document.getElementById('cfgMargin').value)
+};
+
+    localStorage.setItem(
+        'rc3d_settings',
+        JSON.stringify(settings)
+    );
+
+    alert('Definições guardadas com sucesso.');
+
+}
+
+function openPage(pageId){
+
+
+console.log("Abrir página:", pageId);
+
+document.querySelectorAll('.page').forEach(function(page){
+page.classList.remove('active');
+});
+
+const target = document.getElementById(pageId);
+
+if(target){
+target.classList.add('active');
+}
+
+if(pageId === 'orcamento'){
+loadFilamentOptions();
+}
+
+
+}
+
+</script>
+
+
+</body>
+</html>
